@@ -52,6 +52,7 @@ export function ExportPdfButton({
   const [pending, setPending] = useState<"export" | "view" | "send" | "send-html" | "whatsapp" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [url, setUrl] = useState<string | null>(null);
+  const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
   const openUrl = (u: string) => {
@@ -121,26 +122,38 @@ export function ExportPdfButton({
     // abre ya (dentro del clic) y se le asigna la URL después del await:
     // abrirla después del await la bloquearía el navegador como popup.
     const whatsappTab = isMobileDevice() ? null : window.open("", "_blank");
-    const result = await shareWhatsApp(presupuestoId);
-    if (result.error) {
-      whatsappTab?.close();
-      setError(result.error);
-    } else {
-      router.refresh();
-      if (result.url) {
-        if (whatsappTab) {
-          whatsappTab.location.href = result.url;
-        } else {
-          // Móvil: misma pestaña. En iPhone, window.open después de un
-          // await no cuenta como gesto del usuario y WhatsApp abre la
-          // app sin el texto precargado.
-          window.location.href = result.url;
-        }
-      } else {
+    // try/finally: si algo lanza (Safari puede rechazar asignarle la URL a
+    // la pestaña pre-abierta), el botón no puede quedarse en "Abriendo..."
+    // deshabilitado para siempre.
+    try {
+      const result = await shareWhatsApp(presupuestoId);
+      if (result.error) {
         whatsappTab?.close();
+        setError(result.error);
+      } else {
+        router.refresh();
+        if (result.url) {
+          // Enlace visible de respaldo: si el navegador bloquea la
+          // apertura automática, un toque directo siempre funciona.
+          setWhatsappUrl(result.url);
+          if (whatsappTab) {
+            whatsappTab.location.href = result.url;
+          } else {
+            // Móvil: misma pestaña. En iPhone, window.open después de un
+            // await no cuenta como gesto del usuario y WhatsApp abre la
+            // app sin el texto precargado.
+            window.location.href = result.url;
+          }
+        } else {
+          whatsappTab?.close();
+        }
       }
+    } catch {
+      whatsappTab?.close();
+      setError("No se pudo abrir WhatsApp automáticamente. Usa el enlace de abajo.");
+    } finally {
+      setPending(null);
     }
-    setPending(null);
   };
 
   return (
@@ -186,6 +199,11 @@ export function ExportPdfButton({
       </div>
       {sent && <p style={{ color: "var(--accent)", fontSize: "0.85rem" }}>Enviado a {clientEmail}.</p>}
       {error && <p style={{ color: "#c0392b", fontSize: "0.85rem" }}>{error}</p>}
+      {whatsappUrl && (
+        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", fontSize: "0.85rem" }}>
+          Si WhatsApp no se abrió, toca aquí para abrirlo
+        </a>
+      )}
       {url && (
         <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", fontSize: "0.85rem" }}>
           Abrir PDF en una pestaña nueva
