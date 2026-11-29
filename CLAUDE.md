@@ -59,6 +59,32 @@ Variables de entorno de Vercel con alcance **Preview** (todas distintas de las d
 
 Staging no recibe datos reales de clientes: se prueba con cuentas de prueba.
 
+## Cómo desplegar un cambio sin afectar a clientes activos — regla
+
+Todo cambio pasa por staging antes de producción:
+
+1. **Local:** typecheck y tests. Si el cambio toca políticas RLS, `npm run verify:rls`.
+2. **Staging:** `git push --force-with-lease origin main:staging` (la rama `staging` es descartable, se puede forzar). Probar en `staging.cotiza.facilylisto.com` con cuentas de prueba.
+3. **Producción:** `git push origin main`. Vercel construye aparte y cambia al despliegue nuevo cuando está listo, sin caída.
+4. **Después:** revisar `/api/health` y Sentry unos minutos, y probar lo que cambió.
+5. **Si sale mal:** Vercel → Deployments → despliegue anterior → Instant Rollback. Revierte solo el código, no la base de datos.
+
+**Migraciones (el riesgo real):**
+- Staging antes de producción (`db:staging`, probar, `db:prod`).
+- Aplicar la migración a producción **antes** de desplegar el código que la usa, para que el código viejo siga funcionando con la base ya migrada.
+- Compatibles hacia atrás: columnas nuevas opcionales o con valor por defecto. Borrar o renombrar se hace en dos entregas: primero el código deja de usarlo, y después se borra de la base.
+- Nunca borrar ni sobrescribir datos de clientes en una migración sin un respaldo previo.
+
+**Variables de entorno:** un cambio de variables en Vercel solo aplica a despliegues **nuevos**; hay que redesplegar. Las `NEXT_PUBLIC_*` van como tipo Config (son públicas por diseño); `SUPABASE_SERVICE_ROLE_KEY` siempre como Secret. Nunca una variable con alcance "Production and Preview" si su valor difiere entre entornos.
+
+**Desarrollo local:** `.env.local` apunta a **staging**; las llaves de producción están en `.env.prod.backup` y solo se usan a propósito (`node --env-file=.env.prod.backup …`). Un script que escriba datos (`seed:account` y similares) corre con `.env.local`; contra producción solo con permiso explícito, después de probarlo en staging y con respaldo previo. Staging se pausa si está inactivo: si su dirección no responde (NXDOMAIN), restáuralo en el panel de Supabase. Tampoco tiene claves de Resend, así que ahí no se prueba el envío de correos.
+
+**Galería de plantillas:** vive en la base de datos de cada entorno (`gallery_templates`), no en el código. Una plantilla que se agrega a la galería en producción no aparece sola en staging; hay que copiarla. Las dos plantillas de código (`ejecutivo-formal`, `pasteleria-dulce`) están ocultas en ambos entornos mediante `gallery_template_hidden_keys`.
+
+**Reparar datos existentes:** `scripts/repair-field-placeholders.mjs` arregla líneas con `{{FIELD:…}}` literal en plantillas ya creadas. Por defecto solo muestra qué cambiaría (`--apply` escribe, con respaldo en `.repair-backups/`); contra producción exige `--allow-prod`.
+
+**Pendiente antes del primer cliente de pago:** respaldo semanal con `pg_dump` (falta decidir dónde guardarlo y cómo manejar el secreto de conexión) y confirmar que el plan de Supabase incluye backups automáticos.
+
 ## Dirección visual — "D" (elegida)
 
 Ver **`design-tokens.css`**. Resumen del lenguaje visual: base clara y directa (tipografía como protagonista, sin bordes duros entre secciones), con las tarjetas (secciones, chips, botones) ligeramente elevadas por una sola sombra suave — no el relieve fuerte de un neumorfismo clásico, solo lo justo para que se sientan "flotando". Paleta neutra (grises "plomo", nunca negro puro) con un verde vivo como único acento. Incluye also la variante oscura y un patrón de selector claro/oscuro para el header.
