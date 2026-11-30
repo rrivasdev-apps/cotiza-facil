@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { GalleryIcon, GiftIcon, SparkleIcon } from "@/components/feature-icons";
 import { TutorialVideo } from "@/components/tutorial-video";
-import { FIRST_TEMPLATE_VIDEO } from "@/lib/tutorials";
+import { FIRST_TEMPLATE_COVER, FIRST_TEMPLATE_VIDEO } from "@/lib/tutorials";
 import { NewTemplateForm } from "./new-template-form";
 import { IncomingShares } from "./template-shares";
 import type { TemplateShare } from "@/lib/types";
@@ -127,7 +127,7 @@ export function TemplatesOnboarding({ incomingShares }: { incomingShares: Templa
           </p>
         </div>
 
-        <TutorialVideo title="Tutorial: tu primera plantilla" sources={FIRST_TEMPLATE_VIDEO} />
+        <TutorialVideo title="Tutorial: tu primera plantilla" sources={FIRST_TEMPLATE_VIDEO} cover={FIRST_TEMPLATE_COVER} />
 
         <Link href="/plantillas/galeria" style={{ ...ctaButtonStyle, marginTop: 0, alignSelf: "center" }}>
           Ir a la galería y empezar

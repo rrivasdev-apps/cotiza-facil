@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentAccount } from "@/lib/account";
 import { TutorialVideo } from "@/components/tutorial-video";
-import { FIRST_BUDGET_VIDEO, FIRST_TEMPLATE_VIDEO } from "@/lib/tutorials";
+import { FIRST_BUDGET_COVER, FIRST_BUDGET_VIDEO, FIRST_TEMPLATE_COVER, FIRST_TEMPLATE_VIDEO } from "@/lib/tutorials";
 
 const sectionStyle: React.CSSProperties = {
   display: "flex",
@@ -62,7 +62,7 @@ export default async function TutorialesPage() {
               Desde la galería hasta una plantilla lista con tu marca.
             </p>
           </div>
-          <TutorialVideo title="Tutorial: tu primera plantilla" sources={FIRST_TEMPLATE_VIDEO} />
+          <TutorialVideo title="Tutorial: tu primera plantilla" sources={FIRST_TEMPLATE_VIDEO} cover={FIRST_TEMPLATE_COVER} />
           <Link href="/plantillas/galeria" style={linkButtonStyle}>
             Ir a la galería de plantillas
           </Link>
@@ -79,7 +79,7 @@ export default async function TutorialesPage() {
             Elegir la plantilla, llenar los datos del cliente, exportar el PDF y enviarlo.
           </p>
         </div>
-        <TutorialVideo title="Tutorial: tu primer presupuesto" sources={FIRST_BUDGET_VIDEO} />
+        <TutorialVideo title="Tutorial: tu primer presupuesto" sources={FIRST_BUDGET_VIDEO} cover={FIRST_BUDGET_COVER} />
         <Link href="/presupuestos/new" style={linkButtonStyle}>
           Crear un presupuesto
         </Link>
