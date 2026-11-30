@@ -85,6 +85,17 @@ Todo cambio pasa por staging antes de producción:
 
 **Pendiente antes del primer cliente de pago:** respaldo semanal con `pg_dump` (falta decidir dónde guardarlo y cómo manejar el secreto de conexión) y confirmar que el plan de Supabase incluye backups automáticos.
 
+## Tutoriales en video
+
+Dos tutoriales, cada uno en versión vertical (celular) y horizontal (computadora): "primera plantilla" y "primer presupuesto". Se ven en dos sitios: la tarjeta "Empieza aquí" arriba de la pantalla vacía de Plantillas (`onboarding.tsx`, a donde llega toda cuenta nueva) y la página `/tutoriales` (pestaña del menú, también para colaboradores; a ellos solo se les muestra el de presupuesto).
+
+- **Archivos:** `public/tutorials/primera-plantilla-{vertical,landscape}.mp4`, `primer-presupuesto-{vertical,landscape}.mp4` y las portadas `portada-primera-plantilla.jpg` / `portada-primer-presupuesto.jpg`. Las rutas y portadas viven en `src/lib/tutorials.ts`; el reproductor en `src/components/tutorial-video.tsx`.
+- **Originales:** `/Volumes/DatosRERS/Documentos RERS/Cotiza Facil/Tutoriales App` (~120 MB cada uno, no caben en el repo). Los de `public/` son copias comprimidas a 720p (~11–13 MB): `ffmpeg -vf scale=1280:-2` (horizontal) o `scale=-2:1280` (vertical), `-c:v libx264 -crf 29 -preset slow -pix_fmt yuv420p -c:a aac -b:a 80k -ac 1 -movflags +faststart`. Si se regraba un video, recomprimirlo igual y reemplazar el archivo.
+- **Portada, no primer cuadro:** el primer cuadro casi siempre es la persona hablando, así que se muestra una imagen de diseño (horizontal, 16:9) y el `<video>` no se monta hasta que se toca (no se descargan los MB a quien solo pasa por la pantalla). La imagen de la plantilla trae su botón de play dibujado; a la del presupuesto el reproductor se lo superpone (`hasPlayIcon` en `tutorials.ts`).
+- **Comportamiento:** elige solo vertical u horizontal según la pantalla (con selector manual Celular/Computadora). En vertical el recuadro mide 16:9 con la portada y al tocar crece a 9:16 y se centra en pantalla. Al arrancar un video, los demás de la página vuelven a su portada; al volver con "atrás" (bfcache) también.
+- **Tutorial nuevo:** comprimir los videos a `public/tutorials/`, agregar sus fuentes y portada en `src/lib/tutorials.ts` y sumar un `<TutorialVideo>` en `/tutoriales`. Las constantes van en `src/lib/` y no en el archivo `"use client"`, porque un componente de servidor no puede leerlas desde ahí.
+- `.mp4`/`.jpg` están excluidos del proxy de sesión (`src/proxy.ts`), así que se sirven sin pasar por el login.
+
 ## Dirección visual — "D" (elegida)
 
 Ver **`design-tokens.css`**. Resumen del lenguaje visual: base clara y directa (tipografía como protagonista, sin bordes duros entre secciones), con las tarjetas (secciones, chips, botones) ligeramente elevadas por una sola sombra suave — no el relieve fuerte de un neumorfismo clásico, solo lo justo para que se sientan "flotando". Paleta neutra (grises "plomo", nunca negro puro) con un verde vivo como único acento. Incluye also la variante oscura y un patrón de selector claro/oscuro para el header.
