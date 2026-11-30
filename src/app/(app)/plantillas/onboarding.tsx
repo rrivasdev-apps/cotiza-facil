@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { GalleryIcon, GiftIcon, SparkleIcon } from "@/components/feature-icons";
+import { TutorialVideo } from "@/components/tutorial-video";
+import { FIRST_TEMPLATE_VIDEO } from "@/lib/tutorials";
 import { NewTemplateForm } from "./new-template-form";
 import { IncomingShares } from "./template-shares";
 import type { TemplateShare } from "@/lib/types";
@@ -81,6 +83,60 @@ export function TemplatesOnboarding({ incomingShares }: { incomingShares: Templa
       </div>
 
       {incomingShares.length > 0 && <IncomingShares shares={incomingShares} />}
+
+      {/* Lo primero que se ve: el video que lleva paso a paso desde la
+          galería hasta la primera plantilla lista. Va antes de las tres
+          opciones para que quien no sabe por dónde empezar solo tenga que
+          darle play. */}
+      <section
+        aria-labelledby="primer-video-titulo"
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "1rem",
+          background: "var(--card)",
+          borderRadius: "var(--radius-lg)",
+          boxShadow: "var(--sh-soft)",
+          padding: "1.5rem",
+          border: "2px solid var(--accent)",
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem", textAlign: "center" }}>
+          <span
+            style={{
+              alignSelf: "center",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.7rem",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              background: "var(--accent-soft)",
+              color: "var(--accent)",
+              borderRadius: 999,
+              padding: "0.2rem 0.7rem",
+              fontWeight: 700,
+            }}
+          >
+            Empieza aquí · 5 minutos
+          </span>
+          <h2 id="primer-video-titulo" style={{ fontSize: "1.25rem", fontWeight: 800 }}>
+            Mira cómo crear tu primera plantilla
+          </h2>
+          <p style={{ color: "var(--ink-dim)", fontSize: "0.92rem" }}>
+            Dale play y sigue los pasos en esta misma pantalla: arrancamos en la galería y terminamos con tu
+            plantilla lista.
+          </p>
+        </div>
+
+        <TutorialVideo title="Tutorial: tu primera plantilla" sources={FIRST_TEMPLATE_VIDEO} />
+
+        <Link href="/plantillas/galeria" style={{ ...ctaButtonStyle, marginTop: 0, alignSelf: "center" }}>
+          Ir a la galería y empezar
+        </Link>
+      </section>
+
+      <div style={{ textAlign: "center", color: "var(--ink-dim)", fontSize: "0.9rem", fontWeight: 600 }}>
+        ¿Prefieres otro camino? Elige uno:
+      </div>
 
       <div
         style={{

@@ -13,9 +13,10 @@ const NAV_LINKS = [
   { href: "/clientes", label: "Clientes" },
   { href: "/plantillas", label: "Plantillas" },
   { href: "/catalogo", label: "Catálogo" },
+  { href: "/tutoriales", label: "Tutoriales" },
 ];
 
-const COLLABORATOR_HREFS = ["/inicio", "/presupuestos", "/clientes"];
+const COLLABORATOR_HREFS = ["/inicio", "/presupuestos", "/clientes", "/tutoriales"];
 
 const SOPORTE_LINK ={ href: "/soporte", label: "Soporte" };
 
