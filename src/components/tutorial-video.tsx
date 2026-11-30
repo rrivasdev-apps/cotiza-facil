@@ -135,41 +135,10 @@ export function TutorialVideo({
   );
 }
 
-// Ilustraciones simples (no capturas del video, donde casi siempre sale
-// la persona hablando): una plantilla con bloques para el tutorial de
-// plantilla, y un documento con total y "enviar" para el de presupuesto.
-function CoverIllustration({ kind, size }: { kind: TutorialCover["kind"]; size: number }) {
-  const common = { width: size, height: size, viewBox: "0 0 120 120", fill: "none", "aria-hidden": true } as const;
-  if (kind === "template") {
-    return (
-      <svg {...common}>
-        <rect x="22" y="10" width="76" height="100" rx="8" fill="rgba(255,255,255,0.95)" />
-        <rect x="32" y="20" width="22" height="14" rx="4" fill="currentColor" opacity="0.9" />
-        <rect x="60" y="22" width="30" height="4" rx="2" fill="currentColor" opacity="0.35" />
-        <rect x="60" y="30" width="20" height="4" rx="2" fill="currentColor" opacity="0.2" />
-        <rect x="32" y="44" width="56" height="18" rx="4" fill="currentColor" opacity="0.14" />
-        <rect x="32" y="68" width="56" height="18" rx="4" fill="currentColor" opacity="0.14" />
-        <rect x="32" y="92" width="34" height="10" rx="5" fill="currentColor" />
-        <circle cx="94" cy="26" r="14" fill="currentColor" />
-        <path d="M94 19v14M87 26h14" stroke="white" strokeWidth="3.5" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  return (
-    <svg {...common}>
-      <rect x="22" y="10" width="76" height="100" rx="8" fill="rgba(255,255,255,0.95)" />
-      <rect x="32" y="22" width="34" height="6" rx="3" fill="currentColor" opacity="0.5" />
-      <rect x="32" y="36" width="56" height="5" rx="2.5" fill="currentColor" opacity="0.2" />
-      <rect x="32" y="47" width="56" height="5" rx="2.5" fill="currentColor" opacity="0.2" />
-      <rect x="32" y="58" width="44" height="5" rx="2.5" fill="currentColor" opacity="0.2" />
-      <rect x="32" y="72" width="56" height="1.5" fill="currentColor" opacity="0.25" />
-      <rect x="54" y="80" width="34" height="9" rx="3" fill="currentColor" opacity="0.9" />
-      <circle cx="90" cy="100" r="15" fill="currentColor" />
-      <path d="M83 100l5 5 9-10" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
+// La imagen de portada es siempre horizontal (16:9). En la versión
+// vertical se muestra completa, centrada sobre una copia desenfocada de sí
+// misma, para llenar el alto sin recortar el texto ni cambiar el tamaño
+// del recuadro cuando arranca el video.
 function CoverButton({
   cover,
   title,
@@ -187,53 +156,60 @@ function CoverButton({
       onClick={onPlay}
       aria-label={`Reproducir: ${title}`}
       style={{
+        position: "relative",
         width: "100%",
         height: "100%",
         border: "none",
+        padding: 0,
         cursor: "pointer",
-        color: "#128040",
-        background: "linear-gradient(135deg, #16a34a 0%, #0f6b35 100%)",
+        overflow: "hidden",
+        background: "#eef6ee",
         display: "flex",
-        flexDirection: vertical ? "column" : "row",
         alignItems: "center",
         justifyContent: "center",
-        gap: vertical ? "1.25rem" : "clamp(1.25rem, 4vw, 3rem)",
-        padding: vertical ? "1.5rem" : "1.5rem clamp(1.25rem, 5vw, 3.5rem)",
-        textAlign: vertical ? "center" : "left",
-        font: "inherit",
       }}
     >
-      {/* Verdes fijos (no los tokens): en modo oscuro --accent-hover es un
-          verde claro y el texto blanco de la portada perdería contraste. */}
-      <span style={{ flex: "0 0 auto", color: "#128040", display: "flex", filter: "drop-shadow(0 6px 14px rgba(0,0,0,0.25))" }}>
-        <CoverIllustration kind={cover.kind} size={vertical ? 150 : 190} />
-      </span>
-      <span style={{ display: "flex", flexDirection: "column", gap: "0.6rem", alignItems: vertical ? "center" : "flex-start", color: "#fff", minWidth: 0 }}>
-        <span style={{ fontSize: vertical ? "1.45rem" : "clamp(1.35rem, 3.4vw, 2rem)", fontWeight: 800, lineHeight: 1.15, letterSpacing: "-0.01em" }}>
-          {cover.title}
-        </span>
-        <span style={{ fontSize: "0.95rem", opacity: 0.92, lineHeight: 1.4, maxWidth: 380 }}>{cover.subtitle}</span>
+      {vertical && (
         <span
+          aria-hidden
           style={{
-            marginTop: "0.4rem",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "0.55rem",
-            background: "#fff",
-            color: "#128040",
-            borderRadius: 999,
-            padding: "0.7rem 1.3rem 0.7rem 1rem",
-            fontWeight: 800,
-            fontSize: "0.95rem",
-            boxShadow: "0 6px 18px rgba(0,0,0,0.25)",
+            position: "absolute",
+            inset: "-10%",
+            backgroundImage: `url(${cover.image})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            filter: "blur(18px) saturate(1.1)",
+            opacity: 0.85,
           }}
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
-            <circle cx="12" cy="12" r="12" fill="currentColor" />
-            <path d="M9.5 7.5v9l7.5-4.5z" fill="#fff" />
+        />
+      )}
+      <span style={{ position: "relative", display: "block", width: "100%", aspectRatio: "16 / 9" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- imagen fija de public/, sin necesidad de next/image */}
+        <img
+          src={cover.image}
+          alt=""
+          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+        />
+        {/* Una de las dos imágenes ya trae el botón de play dibujado; a la
+            otra se lo ponemos en el mismo sitio para que sean iguales. */}
+        {!cover.hasPlayIcon && (
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            style={{
+              position: "absolute",
+              left: "63.5%",
+              top: "51%",
+              width: "10%",
+              transform: "translate(-50%, -50%)",
+              filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.3))",
+            }}
+          >
+            <circle cx="12" cy="12" r="12" fill="#fff" />
+            <circle cx="12" cy="12" r="10.2" fill="#16a34a" />
+            <path d="M9.6 7.6v8.8l7-4.4z" fill="#fff" />
           </svg>
-          Ver el video · {cover.duration}
-        </span>
+        )}
       </span>
     </button>
   );

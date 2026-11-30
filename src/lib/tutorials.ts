@@ -4,24 +4,23 @@ export type TutorialVideoSources = {
 };
 
 export type TutorialCover = {
-  kind: "template" | "budget";
   title: string;
-  subtitle: string;
-  duration: string;
+  image: string;
+  // La imagen de la plantilla ya trae su botón de play dibujado; la del
+  // presupuesto no, y el reproductor se lo agrega.
+  hasPlayIcon: boolean;
 };
 
 export const FIRST_TEMPLATE_COVER: TutorialCover = {
-  kind: "template",
   title: "Crea tu primera plantilla",
-  subtitle: "Mira qué fácil es: eliges un diseño, pones tu marca y queda lista para usar.",
-  duration: "5 min",
+  image: "/tutorials/portada-primera-plantilla.jpg",
+  hasPlayIcon: true,
 };
 
 export const FIRST_BUDGET_COVER: TutorialCover = {
-  kind: "budget",
   title: "Crea tu primer presupuesto",
-  subtitle: "Elige tu plantilla, llena los datos del cliente y envíalo en minutos.",
-  duration: "5 min",
+  image: "/tutorials/portada-primer-presupuesto.jpg",
+  hasPlayIcon: false,
 };
 
 export const FIRST_TEMPLATE_VIDEO: TutorialVideoSources = {
