@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import type { TutorialCover, TutorialVideoSources } from "@/lib/tutorials";
 
 type Orientation = "vertical" | "landscape";
 
 const FRAME_TRANSITION_MS = 350;
+// Aviso entre reproductores de la misma página: cuando uno arranca, los
+// demás vuelven a su portada (y su <video> se desmonta, o sea, se detiene).
+const START_EVENT = "tutorial-video-start";
 
 const toggleBase: React.CSSProperties = {
   border: "none",
@@ -43,6 +46,29 @@ export function TutorialVideo({
   // tampoco se descargan los ~12 MB de quien solo pasa por la pantalla.
   const [started, setStarted] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
+  const playerId = useId();
+
+  useEffect(() => {
+    const onOtherStarted = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== playerId) setStarted(false);
+    };
+    // Al volver con "atrás" el navegador puede restaurar la página tal como
+    // se dejó (bfcache), con el video ya en marcha; se pide la portada de nuevo.
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setStarted(false);
+    };
+    window.addEventListener(START_EVENT, onOtherStarted);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener(START_EVENT, onOtherStarted);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, [playerId]);
+
+  function play() {
+    setStarted(true);
+    window.dispatchEvent(new CustomEvent(START_EVENT, { detail: playerId }));
+  }
 
   useEffect(() => {
     if (chosenByUser) return;
@@ -150,7 +176,7 @@ export function TutorialVideo({
             style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
           />
         ) : (
-          <CoverButton cover={cover} title={title} onPlay={() => setStarted(true)} />
+          <CoverButton cover={cover} title={title} onPlay={play} />
         )}
       </div>
     </div>
